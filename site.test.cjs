@@ -22,10 +22,48 @@ test('문서 앵커·파일·버전 안내·기본 동의 해제 검증', () => 
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
   for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(m[1]), m[1]);
-  for (const m of html.matchAll(/(?:src|href)="((?:images\/)[^"]+|site\.(?:css|js))"/g)) assert.ok(fs.existsSync(path.join(__dirname, m[1])), m[1]);
-  assert.ok(html.includes('0.5.2 수정판은 아직 배포 전'));
+  for (const m of html.matchAll(/(?:src|href)="((?:images\/)[^"]+|(?:site|guide)\.(?:css|js))"/g)) assert.ok(fs.existsSync(path.join(__dirname, m[1])), m[1]);
+  assert.ok(html.includes('공개된 0.5.2 설치형·무설치형에 반영했습니다'));
+  assert.ok(!html.includes('아직 배포 전'));
   assert.ok(!html.includes('v0.5.0')); assert.ok(!html.includes('desk.mumuclass.kr'));
   assert.ok(!/name="consent"[^>]*checked/.test(html));
+});
+test('실제 화면 안내: 네 갈래·열 장·확대 원본·예시 자료 표시', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const tabs = [...html.matchAll(/aria-controls="(guide-[^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(tabs, ['guide-widget','guide-calendar','guide-week','guide-tools']);
+  for (const panel of tabs) assert.ok(html.includes('id="'+panel+'"'));
+  const screens = [...html.matchAll(/href="(images\/[^\"]+)" data-screen="([^\"]+)"/g)];
+  assert.equal(new Set(screens.map(m=>m[1])).size,10);
+  for (const screen of screens) assert.ok(fs.existsSync(path.join(__dirname,screen[1])));
+  assert.ok(html.includes('실제 학교 교육과정이 아닙니다'));
+  assert.ok(!/<div id="guide-[^\"]+"[^>]*\bhidden/.test(html)); // No-JS fallback stays readable.
+  const css = fs.readFileSync(path.join(__dirname,'guide.css'),'utf8');
+  assert.ok(css.includes('[hidden]{display:none!important}'));
+});
+test('안내 탭: 한 화면만 표시·방향키·홈/끝 이동·직접 링크', () => {
+  const panels = {}, tabs = ['widget','calendar','week','tools'].map(name=>({
+    dataset:{guide:'guide-'+name},attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v;},
+    addEventListener(k,v){this.events[k]=v;},focus(){focused=this.dataset.guide;}
+  }));
+  for (const tab of tabs) panels[tab.dataset.guide] = {hidden:false,setAttribute(){}};
+  let focused=''; const tablist={hidden:true}, listeners={};
+  const context={location:{hash:'#guide-calendar'},window:{addEventListener(k,v){listeners[k]=v;}},document:{
+    querySelectorAll:()=>tabs,querySelector:()=>tablist,getElementById:id=>panels[id]
+  }};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'guide.js'),'utf8'),context);
+  assert.equal(tablist.hidden,false); assert.equal(panels['guide-calendar'].hidden,false);
+  assert.equal(Object.values(panels).filter(p=>!p.hidden).length,1);
+  tabs[1].events.keydown({key:'End',preventDefault(){}});
+  assert.equal(focused,'guide-tools'); assert.equal(tabs[3].attrs['aria-selected'],'true');
+  tabs[3].events.keydown({key:'ArrowRight',preventDefault(){}});
+  assert.equal(focused,'guide-widget');
+  tabs[0].events.keydown({key:'ArrowLeft',preventDefault(){}});
+  assert.equal(focused,'guide-tools');
+  tabs[3].events.keydown({key:'Home',preventDefault(){}});
+  assert.equal(focused,'guide-widget');
+  context.location.hash='#guide-week'; listeners.hashchange();
+  assert.equal(panels['guide-week'].hidden,false);
 });
 test('브라우저 폼: 거부·예외에서는 입력 보존, 성공에서만 초기화', async () => {
   for (const outcome of ['reject', 'offline', 'ok']) {

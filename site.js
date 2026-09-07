@@ -63,6 +63,6 @@
       document.getElementById('installer-size').textContent = 'Windows x64 · ' + info.installer.size;
       document.getElementById('portable-size').textContent = 'Windows x64 · ' + info.portable.size;
       node.textContent = 'GitHub에서 확인한 최신 공개판 · v' + info.version;
-    } catch (_) { node.textContent = '최신 조회 실패 · 아래는 마지막 확인한 v0.5.1입니다. GitHub 릴리스에서 다시 확인해 주세요.'; }
+    } catch (_) { node.textContent = '최신 조회 실패 · 아래는 마지막 확인한 v0.5.2입니다. GitHub 릴리스에서 다시 확인해 주세요.'; }
   })();
 })(typeof window !== 'undefined' ? window : globalThis);
