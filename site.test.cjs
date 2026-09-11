@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const { feedbackPayload, sendFeedback, releaseInfo } = require('./site.js');
-const valid = { text: '국어와 수학 연결 확인', kind: '과목·차시 오류', area: '오늘 수업', version: '0.5.2', consent: true };
+const valid = { text: '국어와 수학 연결 확인', kind: '과목·차시 오류', area: '오늘 수업', version: '0.5.3', consent: true };
 test('동의·길이 검증과 허용 필드만 전송', () => {
   assert.throws(() => feedbackPayload({ ...valid, consent: false }));
   assert.throws(() => feedbackPayload({ ...valid, text: 'x'.repeat(3001) }));
@@ -23,7 +23,7 @@ test('문서 앵커·파일·버전 안내·기본 동의 해제 검증', () => 
   assert.equal(new Set(ids).size, ids.length);
   for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(m[1]), m[1]);
   for (const m of html.matchAll(/(?:src|href)="((?:images\/)[^"]+|(?:site|guide)\.(?:css|js))"/g)) assert.ok(fs.existsSync(path.join(__dirname, m[1])), m[1]);
-  assert.ok(html.includes('공개된 0.5.2 설치형·무설치형에 반영했습니다'));
+  assert.ok(html.includes('공개된 0.5.3 설치형·무설치형에 반영했습니다'));
   assert.ok(!html.includes('아직 배포 전'));
   assert.ok(!html.includes('v0.5.0')); assert.ok(!html.includes('desk.mumuclass.kr'));
   assert.ok(!/name="consent"[^>]*checked/.test(html));
