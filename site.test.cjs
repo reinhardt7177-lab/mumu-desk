@@ -23,8 +23,8 @@ test('문서 앵커·파일·버전 안내·기본 동의 해제 검증', () => 
   assert.equal(new Set(ids).size, ids.length);
   for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(m[1]), m[1]);
   for (const m of html.matchAll(/(?:src|href)="((?:images\/)[^"]+|(?:site|guide)\.(?:css|js))"/g)) assert.ok(fs.existsSync(path.join(__dirname, m[1])), m[1]);
-  assert.ok(html.includes('공개된 0.5.3 설치형·무설치형에 반영했습니다'));
-  assert.ok(html.includes('아직 공개 0.5.3 설치 파일에는 들어 있지 않습니다'));
+  assert.ok(html.includes('공개된 0.6.0 설치형·무설치형에 반영했습니다'));
+  assert.ok(!html.includes('아직 공개 0.5.3 설치 파일에는 들어 있지 않습니다')); assert.ok(!html.includes('NEXT UPDATE'));
   assert.ok(!html.includes('v0.5.0')); assert.ok(!html.includes('desk.mumuclass.kr'));
   assert.ok(html.includes('https://www.mumukiosk.com/'));
   assert.ok(!html.includes('xn--v92ba.life'));
